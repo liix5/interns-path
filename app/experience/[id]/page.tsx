@@ -16,7 +16,7 @@ export default async function ExperiencePage({
   if (!experience) return notFound();
 
   return (
-    <div className="m-8" dir="rtl">
+    <div className="mx-5 my-8" dir="rtl">
       <ExperienceCard experience={experience} />
     </div>
   );
