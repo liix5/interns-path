@@ -477,7 +477,7 @@ export default function ExperienceEditForm({
       const res = await updateExperience({}, formData);
 
       if (res?.message) {
-        if (res.message.includes("❌")) {
+        if (res.message.includes("❌") || res.message.includes("⚠️")) {
           toast.error(res.message, { richColors: true });
         } else {
           toast.success(res.message, { richColors: true });

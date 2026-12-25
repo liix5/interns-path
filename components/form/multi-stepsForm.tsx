@@ -485,13 +485,14 @@ export default function ExperienceForm({
       console.log({ res });
 
       if (res?.message) {
-        if (res.message.includes("❌")) {
+        // Only a saved experience has an id; anything else is a rejection (❌ or ⚠️)
+        if (!res.experienceId) {
           toast.error(res.message, { richColors: true });
         } else {
           toast.success(res.message, { richColors: true });
 
           // Save edit token to localStorage
-          if (res.experienceId && res.editToken) {
+          if (res.editToken) {
             const editTokens = JSON.parse(
               localStorage.getItem("experienceEditTokens") || "{}",
             );
@@ -507,8 +508,8 @@ export default function ExperienceForm({
 
           methods.reset(); // ✅ clear form after success
           setCurrentStep(0); // ✅ reset to step 1 if you want
+          router.push("/");
         }
-        router.push("/");
       } else {
         toast.error("حدث خطأ غير متوقع", { richColors: true });
       }
