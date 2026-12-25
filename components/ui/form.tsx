@@ -59,6 +59,7 @@ const useFormField = () => {
     id,
     name: fieldContext.name,
     formItemId: `${id}-form-item`,
+    formLabelId: `${id}-form-item-label`,
     formDescriptionId: `${id}-form-item-description`,
     formMessageId: `${id}-form-item-message`,
     ...fieldState,
@@ -91,14 +92,34 @@ function FormLabel({
   className,
   ...props
 }: React.ComponentProps<typeof LabelPrimitive.Root>) {
-  const { error, formItemId } = useFormField()
+  const { error, formItemId, formLabelId } = useFormField()
 
   return (
     <Label
+      id={formLabelId}
       data-slot="form-label"
       data-error={!!error}
       className={cn("data-[error=true]:text-destructive", className)}
       htmlFor={formItemId}
+      {...props}
+    />
+  )
+}
+
+/** Visible label for a group of controls (radios, toggles). A <label> can only
+ *  name one control, so groups point here through aria-labelledby. */
+function FormGroupLabel({ className, ...props }: React.ComponentProps<"span">) {
+  const { error, formLabelId } = useFormField()
+
+  return (
+    <span
+      data-slot="form-label"
+      data-error={!!error}
+      id={formLabelId}
+      className={cn(
+        "text-sm leading-none font-medium data-[error=true]:text-destructive",
+        className
+      )}
       {...props}
     />
   )
@@ -160,6 +181,7 @@ export {
   Form,
   FormItem,
   FormLabel,
+  FormGroupLabel,
   FormControl,
   FormDescription,
   FormMessage,

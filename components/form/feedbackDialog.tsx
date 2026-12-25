@@ -24,11 +24,11 @@ import { toast } from "sonner";
 import { useFormStatus } from "react-dom";
 import { MessageSquarePlus, X, Loader2 } from "lucide-react";
 
-function SubmitButton({ disabled, isSubmitting }: { disabled: boolean; isSubmitting: boolean }) {
+function SubmitButton({ isSubmitting }: { isSubmitting: boolean }) {
   const { pending } = useFormStatus();
   const isLoading = pending || isSubmitting;
   return (
-    <Button type="submit" className="w-full" disabled={isLoading || disabled}>
+    <Button type="submit" className="w-full" aria-disabled={isLoading}>
       {isLoading ? (
         <>
           <Loader2 className="size-4 animate-spin" />
@@ -40,6 +40,17 @@ function SubmitButton({ disabled, isSubmitting }: { disabled: boolean; isSubmitt
     </Button>
   );
 }
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null;
+  return (
+    <p id={id} className="text-sm text-destructive">
+      {message}
+    </p>
+  );
+}
+
+type FeedbackErrors = { type?: string; message?: string; email?: string };
 
 const feedbackTypes = [
   { value: "suggestion", label: "اقتراح" },
@@ -54,6 +65,8 @@ export function FeedbackDialog() {
   const [message, setMessage] = useState("");
   const [showBadge, setShowBadge] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [clientErrors, setClientErrors] = useState<FeedbackErrors | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [state, formAction] = useActionState(sendFeedback, {
     message: null,
@@ -71,9 +84,9 @@ export function FeedbackDialog() {
     return () => clearTimeout(timer);
   }, []);
 
-  const dismissBadge = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const dismissBadge = () => {
     setShowBadge(false);
+    triggerRef.current?.focus(); // the close button is about to disappear
     localStorage.setItem("feedbackBadgeDismissed", "true");
   };
 
@@ -96,37 +109,79 @@ export function FeedbackDialog() {
     }
   }, [state]);
 
-  const isMessageValid = message.trim().length >= 3;
+  const errors: FeedbackErrors = clientErrors ?? {
+    type: state?.errors?.type?.[0],
+    message: state?.errors?.message?.[0],
+    email: state?.errors?.email?.[0],
+  };
+
+  // Explain what is missing and go to it, instead of a silently disabled button
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.stopPropagation();
+    if (isSubmitting) {
+      e.preventDefault();
+      return;
+    }
+
+    const form = e.currentTarget;
+    const email = form.elements.namedItem("email") as HTMLInputElement;
+    const found: FeedbackErrors = {};
+    if (!feedbackType) found.type = "الرجاء اختيار نوع الملاحظة";
+    if (message.trim().length < 3)
+      found.message = "الرجاء كتابة رسالة من 3 أحرف على الأقل";
+    if (!email.validity.valid) found.email = "البريد الإلكتروني غير صالح";
+
+    const firstInvalid = (["type", "message", "email"] as const).find(
+      (field) => found[field],
+    );
+    if (firstInvalid) {
+      e.preventDefault();
+      setClientErrors(found);
+      document.getElementById(`feedback-${firstInvalid}`)?.focus();
+      return;
+    }
+
+    setClientErrors(null);
+    setIsSubmitting(true);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <div className="fixed bottom-4 left-4 z-50">
-          {/* Speech bubble badge */}
-          {showBadge && (
-            <div className="absolute -top-12 left-6">
-              <div className="relative bg-background/80 backdrop-blur-sm border border-border text-foreground text-xs px-5 py-2 rounded-2xl shadow-lg">
-                <button
-                  onClick={dismissBadge}
-                  className="absolute -top-1.5 -right-1.5 size-5 bg-muted hover:bg-muted-foreground/20 rounded-full flex items-center justify-center transition-colors"
-                  aria-label="إغلاق"
-                >
-                  <X className="size-3" />
-                </button>
-                <p className="font-medium whitespace-nowrap">
+      <aside aria-label="الملاحظات" className="fixed bottom-4 left-4 z-50">
+        {/* Speech bubble badge */}
+        {showBadge && (
+          <div className="absolute -top-12 left-6">
+            <div className="relative bg-background/80 backdrop-blur-sm border border-border text-foreground text-xs rounded-2xl shadow-lg">
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                className="block cursor-pointer rounded-2xl px-5 py-2"
+              >
+                <span className="block font-medium whitespace-nowrap">
                   عندك فكرة أو ملاحظة؟
-                </p>
-                <p className="text-muted-foreground whitespace-nowrap">
+                </span>
+                <span className="block text-muted-foreground whitespace-nowrap">
                   نحب نسمعها منك
-                </p>
-                {/* Speech bubble tail */}
-                <div className="absolute -bottom-2 left-3 w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[8px] border-t-border" />
-                <div className="absolute -bottom-[6px] left-[13px] w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[7px] border-t-background/80" />
-              </div>
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={dismissBadge}
+                className="absolute -top-2 -right-2 size-6 bg-muted hover:bg-accent rounded-full flex items-center justify-center transition-colors"
+                aria-label="إخفاء رسالة الملاحظات"
+              >
+                <X className="size-3" />
+              </button>
+              {/* Speech bubble tail */}
+              <div className="absolute -bottom-2 left-3 w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[8px] border-t-border" />
+              <div className="absolute -bottom-[6px] left-[13px] w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[7px] border-t-background/80" />
             </div>
-          )}
-          {/* Main icon button */}
+          </div>
+        )}
+        {/* Main icon button */}
+        <DialogTrigger asChild>
           <Button
+            ref={triggerRef}
             variant="outline"
             size="icon"
             className="size-12 rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200 bg-background/80 backdrop-blur-sm border border-border"
@@ -134,8 +189,8 @@ export function FeedbackDialog() {
           >
             <MessageSquarePlus className="size-5" />
           </Button>
-        </div>
-      </DialogTrigger>
+        </DialogTrigger>
+      </aside>
       <DialogContent>
         <DialogHeader className="pt-4">
           <DialogTitle>رأيك يهمنا </DialogTitle>
@@ -147,22 +202,31 @@ export function FeedbackDialog() {
         <form
           ref={formRef}
           action={formAction}
-          onSubmit={(e) => {
-            e.stopPropagation();
-            setIsSubmitting(true);
-          }}
+          onSubmit={handleSubmit}
+          noValidate
           className="space-y-4"
         >
           <div className="space-y-2">
-            <label className="text-sm font-medium">نوع الملاحظة</label>
+            <label htmlFor="feedback-type" className="text-sm font-medium">
+              نوع الملاحظة
+            </label>
             <Select
               name="type"
               value={feedbackType}
-              onValueChange={setFeedbackType}
+              onValueChange={(value) => {
+                setFeedbackType(value);
+                setClientErrors((prev) => prev && { ...prev, type: undefined });
+              }}
               dir="rtl"
               required
             >
-              <SelectTrigger className="w-full">
+              <SelectTrigger
+                id="feedback-type"
+                aria-label="نوع الملاحظة"
+                aria-invalid={!!errors.type}
+                aria-describedby={errors.type ? "feedback-type-error" : undefined}
+                className="w-full"
+              >
                 <SelectValue placeholder="اختر نوع الملاحظة" />
               </SelectTrigger>
               <SelectContent>
@@ -173,48 +237,52 @@ export function FeedbackDialog() {
                 ))}
               </SelectContent>
             </Select>
-            {state?.errors?.type && (
-              <p className="text-sm text-destructive">{state.errors.type[0]}</p>
-            )}
+            <FieldError id="feedback-type-error" message={errors.type} />
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">الرسالة</label>
+            <label htmlFor="feedback-message" className="text-sm font-medium">
+              الرسالة
+            </label>
             <Textarea
+              id="feedback-message"
+              aria-invalid={!!errors.message}
+              aria-describedby={
+                errors.message ? "feedback-message-error" : undefined
+              }
               name="message"
               placeholder="اكتب رسالتك هنا..."
               required
               className="min-h-24"
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) => {
+                setMessage(e.target.value);
+                setClientErrors((prev) => prev && { ...prev, message: undefined });
+              }}
             />
-            {state?.errors?.message && (
-              <p className="text-sm text-destructive">
-                {state.errors.message[0]}
-              </p>
-            )}
+            <FieldError id="feedback-message-error" message={errors.message} />
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">
-              للتواصل معك{" "}
+            <label htmlFor="feedback-email" className="text-sm font-medium">
+              البريد الإلكتروني للتواصل معك{" "}
               <span className="text-muted-foreground font-normal">
                 (اختياري)
               </span>
             </label>
             <Input
+              id="feedback-email"
+              autoComplete="email"
+              aria-invalid={!!errors.email}
+              aria-describedby={errors.email ? "feedback-email-error" : undefined}
               name="email"
               type="email"
               placeholder="بريدك الإلكتروني لو تحب نرد عليك"
             />
-            {state?.errors?.email && (
-              <p className="text-sm text-destructive">
-                {state.errors.email[0]}
-              </p>
-            )}
+            <FieldError id="feedback-email-error" message={errors.email} />
           </div>
 
-          <SubmitButton disabled={!isMessageValid} isSubmitting={isSubmitting} />
+          <SubmitButton isSubmitting={isSubmitting} />
         </form>
       </DialogContent>
     </Dialog>

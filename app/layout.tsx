@@ -6,6 +6,7 @@ import Footer from "@/components/main/footer";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Toaster } from "@/components/ui/sonner";
+import { LiveAnnouncer } from "@/components/live-announcer";
 import { FeedbackButton } from "@/components/main/feedbackButton";
 import type { Metadata } from "next";
 
@@ -110,11 +111,17 @@ export default function RootLayout({
         className={`${inter.variable} ${newsreader.variable} ${ibmPlexSansArabic.variable} flex flex-col min-h-screen antialiased`}
       >
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          {" "}
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+          >
+            تخطَّ إلى المحتوى
+          </a>
           <NavBar />
-          <main className="flex-grow">{children}</main>
+          <main id="main-content" tabIndex={-1} className="flex-grow outline-none">{children}</main>
           <Footer />
           <FeedbackButton />
+          <LiveAnnouncer />
           <Toaster dir="rtl" />
         </ThemeProvider>
         <Analytics />

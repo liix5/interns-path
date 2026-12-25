@@ -23,17 +23,22 @@ export default function SearchForm() {
   }, 300);
 
   return (
-    <div className="flex gap-3">
+    <div role="search" className="flex gap-3">
+      <label htmlFor="experience-search" className="sr-only">
+        ابحث في التجارب
+      </label>
       <input
-        type="text"
+        id="experience-search"
+        type="search"
         name="q"
+        defaultValue={searchParams.get("q") ?? ""}
         onChange={(e) => {
           handleSearch(e.target.value);
         }}
         placeholder="ابحث في التجارب..."
-        className="border w-73 rounded-md px-3 py-2"
+        className="border border-input w-73 rounded-md py-2 pr-3 pl-9 placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
       />
-      {<Search className="absolute size-4 mt-3 mr-66 text-muted-foreground" />}
+      <Search className="absolute size-4 mt-3 mr-66 text-muted-foreground pointer-events-none" />
     </div>
   );
 }
