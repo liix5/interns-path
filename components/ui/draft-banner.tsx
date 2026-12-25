@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { announce } from "@/components/live-announcer";
 import { Button } from "@/components/ui/button";
 import { FileText, X } from "lucide-react";
 
@@ -24,8 +26,14 @@ export function DraftBanner({
 }: DraftBannerProps) {
   const showStepInfo = currentStep !== undefined && totalSteps !== undefined;
 
+  // The banner appears after the page loads, so tell screen reader users
+  useEffect(() => {
+    announce("لديك تقدم محفوظ. يمكنك المتابعة من حيث توقفت أو البدء من جديد.");
+  }, []);
+
   return (
-    <div
+    <section
+      aria-label="مسودة محفوظة"
       dir="rtl"
       className="relative rounded-lg border border-primary/20 bg-primary/5 p-4 mb-4"
     >
@@ -70,12 +78,12 @@ export function DraftBanner({
         <button
           type="button"
           onClick={onDiscard}
-          className="flex-shrink-0 text-muted-foreground hover:text-foreground transition-colors"
-          aria-label="إغلاق"
+          className="grid size-6 flex-shrink-0 place-items-center rounded text-muted-foreground hover:text-foreground transition-colors"
+          aria-label="تجاهل المسودة والبدء من جديد"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
-    </div>
+    </section>
   );
 }

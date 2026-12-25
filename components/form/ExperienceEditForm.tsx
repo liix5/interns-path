@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm, useFormContext, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
   Card,
   CardHeader,
-  CardTitle,
   CardContent,
   CardFooter,
 } from "@/components/ui/card";
@@ -23,31 +22,19 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { cn } from "@/lib/utils";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-} from "@/components/ui/command";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { ChevronsUpDown, Check, Star, Loader2 } from "lucide-react";
-import { Badge } from "../ui/badge";
+import { Loader2 } from "lucide-react";
 import { updateExperience } from "@/app/lib/actions";
 import { City } from "@/app/lib/definitions";
 import { ProfessionRequestForm } from "./professionReqForm";
+import {
+  FormProgress,
+  MonthYearField,
+  RatingField,
+  SearchableSelectField,
+  StepHeading,
+  TagsField,
+  useRevalidateOnFix,
+} from "./experience-fields";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
@@ -84,31 +71,6 @@ const formSchema = step1Schema
   .merge(step3Schema)
   .merge(step4Schema);
 
-// Helpers
-const generateYears = () => {
-  const currentYear = new Date().getFullYear();
-  const years = [];
-  for (let i = currentYear; i >= 2018; i--) {
-    years.push(i.toString());
-  }
-  return years;
-};
-const months = [
-  "يناير",
-  "فبراير",
-  "مارس",
-  "أبريل",
-  "مايو",
-  "يونيو",
-  "يوليو",
-  "أغسطس",
-  "سبتمبر",
-  "أكتوبر",
-  "نوفمبر",
-  "ديسمبر",
-];
-const years = generateYears();
-
 // Step Components - Same as in multi-stepsForm.tsx
 const Step1 = ({
   professions,
@@ -118,132 +80,32 @@ const Step1 = ({
   cities: City[];
 }) => {
   const { control } = useFormContext();
-  const [professionOpen, setProfessionOpen] = useState(false);
-  const [cityOpen, setCityOpen] = useState(false);
 
   return (
     <>
-      {/* Profession */}
-      <FormField
-        control={control}
+      <SearchableSelectField
         name="profession_id"
-        render={({ field }) => (
-          <FormItem dir="rtl" className="w-full">
-            <FormLabel>التخصص</FormLabel>
-            <Popover open={professionOpen} onOpenChange={setProfessionOpen}>
-              <PopoverTrigger asChild>
-                <FormControl>
-                  <Button
-                    variant="outline"
-                    role="combobox"
-                    className={cn(
-                      "w-full justify-between ",
-                      !field.value && "text-muted-foreground",
-                    )}
-                  >
-                    {field.value
-                      ? professions.find((p) => p.id === field.value)?.name
-                      : "اختر التخصص"}
-                    <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50 rtl:mr-2 rtl:ml-0" />
-                  </Button>
-                </FormControl>
-              </PopoverTrigger>
-              <PopoverContent className="w-full p-0" dir="rtl">
-                <Command>
-                  <CommandInput placeholder="ابحث عن تخصص..." className="h-9" />
-                  <CommandEmpty>لم يتم العثور على تخصص.</CommandEmpty>
-                  <CommandGroup className="max-h-[300px] overflow-auto">
-                    {professions.map((p) => (
-                      <CommandItem
-                        key={p.id}
-                        value={p.id}
-                        onSelect={() => {
-                          field.onChange(p.id);
-                          setProfessionOpen(false);
-                        }}
-                      >
-                        {p.name}
-                        <Check
-                          className={cn(
-                            "mr-auto h-4 w-4 rtl:ml-auto rtl:mr-0",
-                            field.value === p.id ? "opacity-100" : "opacity-0",
-                          )}
-                        />
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
-                </Command>
-              </PopoverContent>
-            </Popover>
-            <FormMessage />
-            <p className="text-sm">
-              لم تجد تخصصك؟ <ProfessionRequestForm source="صفحة التجربة" />
-            </p>
-          </FormItem>
-        )}
-      />
+        label="التخصص"
+        placeholder="اختر التخصص"
+        searchPlaceholder="ابحث عن تخصص..."
+        emptyText="لم يتم العثور على تخصص."
+        options={professions.map((p) => ({ value: Number(p.id), label: p.name }))}
+        listClassName="max-h-[180px]"
+        scrollOnOpen
+      >
+        <p className="text-sm">
+          لم تجد تخصصك؟ <ProfessionRequestForm source="صفحة التجربة" />
+        </p>
+      </SearchableSelectField>
 
-      {/* City */}
-      <FormField
-        control={control}
+      <SearchableSelectField
         name="city_id"
-        render={({ field }) => (
-          <FormItem dir="rtl" className="w-full">
-            <FormLabel>المدينة</FormLabel>
-            <Popover open={cityOpen} onOpenChange={setCityOpen}>
-              <PopoverTrigger asChild>
-                <FormControl>
-                  <Button
-                    variant="outline"
-                    role="combobox"
-                    className={cn(
-                      "w-full justify-between",
-                      !field.value && "text-muted-foreground",
-                    )}
-                  >
-                    {field.value
-                      ? cities.find((c) => Number(c.id) === field.value)
-                          ?.name_ar
-                      : "اختر المدينة"}
-                    <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50 rtl:mr-2 rtl:ml-0" />
-                  </Button>
-                </FormControl>
-              </PopoverTrigger>
-              <PopoverContent className="w-full p-0" dir="rtl">
-                <Command>
-                  <CommandInput
-                    placeholder="ابحث عن مدينة..."
-                    className="h-9"
-                  />
-                  <CommandEmpty>لم يتم العثور على مدينة.</CommandEmpty>
-                  <CommandGroup className="max-h-[300px] overflow-auto">
-                    {cities.map((c) => (
-                      <CommandItem
-                        key={c.id}
-                        value={c.id}
-                        onSelect={() => {
-                          field.onChange(Number(c.id));
-                          setCityOpen(false);
-                        }}
-                      >
-                        {c.name_ar}
-                        <Check
-                          className={cn(
-                            "mr-auto h-4 w-4 rtl:ml-auto rtl:mr-0",
-                            field.value === Number(c.id)
-                              ? "opacity-100"
-                              : "opacity-0",
-                          )}
-                        />
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
-                </Command>
-              </PopoverContent>
-            </Popover>
-            <FormMessage />
-          </FormItem>
-        )}
+        label="المدينة"
+        placeholder="اختر المدينة"
+        searchPlaceholder="ابحث عن مدينة..."
+        emptyText="لم يتم العثور على مدينة."
+        options={cities.map((c) => ({ value: Number(c.id), label: c.name_ar }))}
+        listClassName="max-h-[220px]"
       />
 
       {/* Place */}
@@ -254,7 +116,11 @@ const Step1 = ({
           <FormItem dir="rtl">
             <FormLabel>المكان</FormLabel>
             <FormControl>
-              <Input placeholder="اسم المستشفى أو المركز" {...field} />
+              <Input
+                placeholder="اسم المستشفى أو المركز"
+                aria-required="true"
+                {...field}
+              />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -268,93 +134,14 @@ const Step2 = () => {
   const { control } = useFormContext();
   return (
     <>
-      <FormField
-        control={control}
-        name="year"
-        render={({ field }) => (
-          <FormItem dir="rtl" className="flex flex-col w-full">
-            <FormLabel>السنة والشهر</FormLabel>
-            <Popover>
-              <PopoverTrigger asChild>
-                <FormControl>
-                  <Button
-                    variant={"outline"}
-                    className={cn(
-                      "w-full pl-3 text-right font-normal",
-                      !field.value && "text-muted-foreground",
-                    )}
-                  >
-                    {field.value || "اختر سنة وشهر بداية تجربتك"}
-                  </Button>
-                </FormControl>
-              </PopoverTrigger>
-              <PopoverContent className="w-full p-0">
-                <div className="flex justify-between gap-0.5 p-2">
-                  {/* Month */}
-                  <Select
-                    onValueChange={(value) => {
-                      const [y, m] = field.value
-                        ? field.value.split("-")
-                        : ["", ""];
-                      const newMonth = months.indexOf(value) + 1;
-                      field.onChange(
-                        `${y || years[0]}-${newMonth
-                          .toString()
-                          .padStart(2, "0")}`,
-                      );
-                    }}
-                    value={
-                      field.value
-                        ? months[parseInt(field.value.split("-")[1]) - 1]
-                        : undefined
-                    }
-                  >
-                    <SelectTrigger className="w-1/2 rounded-l-none">
-                      <SelectValue placeholder="شهر" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {months.map((m, i) => (
-                        <SelectItem key={i} value={m}>
-                          {m}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {/* Year */}
-                  <Select
-                    onValueChange={(value) => {
-                      const [, m] = field.value
-                        ? field.value.split("-")
-                        : ["", "01"];
-                      field.onChange(`${value}-${m}`);
-                    }}
-                    value={field.value ? field.value.split("-")[0] : undefined}
-                  >
-                    <SelectTrigger className="w-1/2 rounded-r-none">
-                      <SelectValue placeholder="سنة" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {years.map((y, i) => (
-                        <SelectItem key={i} value={y}>
-                          {y}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </PopoverContent>
-            </Popover>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+      <MonthYearField />
 
       <FormField
         control={control}
         name="rotation"
         render={({ field }) => (
           <FormItem dir="rtl">
-            <FormLabel>الروتيشن</FormLabel>
+            <FormLabel>الروتيشن (اختياري)</FormLabel>
             <FormControl>
               <Input placeholder="مثال: الاول" {...field} />
             </FormControl>
@@ -367,7 +154,7 @@ const Step2 = () => {
         name="working_hours"
         render={({ field }) => (
           <FormItem dir="rtl">
-            <FormLabel>ساعات العمل </FormLabel>
+            <FormLabel>ساعات العمل (اختياري)</FormLabel>
             <FormControl>
               <Input placeholder="مثال: من ٨ صباحاً إلى ٤ مساءً" {...field} />
             </FormControl>
@@ -393,6 +180,7 @@ const Step3 = () => {
               <Textarea
                 className="min-h-60"
                 placeholder="تحدث عن تجربتك بالتفصيل"
+                aria-required="true"
                 {...field}
               />
             </FormControl>
@@ -410,6 +198,7 @@ const Step3 = () => {
               <Textarea
                 className="min-h-18"
                 placeholder="أقسام المستشفى مفصولة بفاصلة"
+                aria-required="true"
                 {...field}
               />
             </FormControl>
@@ -422,7 +211,7 @@ const Step3 = () => {
         name="requirements"
         render={({ field }) => (
           <FormItem dir="rtl">
-            <FormLabel>المتطلبات </FormLabel>
+            <FormLabel>المتطلبات (اختياري)</FormLabel>
             <FormControl>
               <Input placeholder="مقابلة, ستيب, اختبار ... " {...field} />
             </FormControl>
@@ -452,8 +241,7 @@ const Step3 = () => {
 };
 
 const Step4 = ({ tags }: { tags: string[] }) => {
-  const { control, setValue, watch } = useFormContext();
-  const currentTags = watch("tags");
+  const { control } = useFormContext();
 
   return (
     <>
@@ -467,6 +255,7 @@ const Step4 = ({ tags }: { tags: string[] }) => {
               <Textarea
                 className="max-h-40"
                 placeholder="الجوانب الإيجابية"
+                aria-required="true"
                 {...field}
                 rows={4}
               />
@@ -485,6 +274,7 @@ const Step4 = ({ tags }: { tags: string[] }) => {
               <Textarea
                 className="max-h-40"
                 placeholder="الجوانب السلبية"
+                aria-required="true"
                 {...field}
                 rows={4}
               />
@@ -494,71 +284,8 @@ const Step4 = ({ tags }: { tags: string[] }) => {
         )}
       />
 
-      <FormField
-        control={control}
-        name="rating"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>التقييم</FormLabel>
-            <FormControl>
-              <div className="flex gap-1">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`h-6 w-6 cursor-pointer ${
-                      i < field.value
-                        ? "text-yellow-400 fill-yellow-400"
-                        : "text-gray-300"
-                    }`}
-                    onClick={() => field.onChange(i + 1)}
-                  />
-                ))}
-              </div>
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
-      <FormField
-        control={control}
-        name="tags"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>الوسوم</FormLabel>
-            <FormControl>
-              <div className="flex flex-wrap gap-2">
-                {tags.map((tag) => (
-                  <Badge
-                    key={tag}
-                    variant={
-                      currentTags.includes(tag) ? "secondary" : "outline"
-                    }
-                    className="cursor-pointer"
-                    onClick={() => {
-                      if (currentTags.includes(tag)) {
-                        setValue(
-                          "tags",
-                          currentTags.filter((t: string) => t !== tag),
-                          { shouldDirty: true, shouldValidate: true },
-                        );
-                      } else {
-                        setValue("tags", [...currentTags, tag], {
-                          shouldDirty: true,
-                          shouldValidate: true,
-                        });
-                      }
-                    }}
-                  >
-                    {tag}
-                  </Badge>
-                ))}
-              </div>
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+      <RatingField />
+      <TagsField tags={tags} />
 
       <FormField
         control={control}
@@ -619,6 +346,7 @@ export default function ExperienceEditForm({
   cities: City[];
 }) {
   const [currentStep, setCurrentStep] = useState(0);
+  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const [loading, setLoading] = useState(false);
   const [editToken, setEditToken] = useState<string | null>(null);
   const [allowSubmit, setAllowSubmit] = useState(false);
@@ -673,7 +401,7 @@ export default function ExperienceEditForm({
   });
 
   const { trigger, handleSubmit } = methods;
-  const CurrentComponent = formSteps[currentStep].component;
+  useRevalidateOnFix(methods);
   const isFinalStep = currentStep === formSteps.length - 1;
 
   useEffect(() => {
@@ -697,6 +425,7 @@ export default function ExperienceEditForm({
       Object.keys(
         formSteps[currentStep].schema.shape,
       ) as (keyof ExperienceFormValues)[],
+      { shouldFocus: true }, // take the user to the first problem
     );
     if (isStepValid) {
       setAllowSubmit(false); // Reset on step change
@@ -720,7 +449,7 @@ export default function ExperienceEditForm({
 
   const onSubmit = async (data: any) => {
     // Prevent accidental auto-submission when step changes
-    if (!allowSubmit) {
+    if (!allowSubmit || loading) {
       return;
     }
 
@@ -748,7 +477,7 @@ export default function ExperienceEditForm({
       const res = await updateExperience({}, formData);
 
       if (res?.message) {
-        if (res.message.includes("❌")) {
+        if (res.message.includes("❌") || res.message.includes("⚠️")) {
           toast.error(res.message, { richColors: true });
         } else {
           toast.success(res.message, { richColors: true });
@@ -768,6 +497,9 @@ export default function ExperienceEditForm({
   if (!editToken) {
     return (
       <div className="flex items-center justify-center min-h-screen">
+        <p role="status" className="sr-only">
+          جاري التحميل...
+        </p>
         <Loader2 className="animate-spin h-8 w-8" />
       </div>
     );
@@ -776,26 +508,20 @@ export default function ExperienceEditForm({
   return (
     <div className="w-full max-w-2xl">
       <CardHeader className="flex flex-col items-center text-center">
-        <CardTitle className="text-2xl font-bold">تعديل التجربة</CardTitle>
-        <div className="flex justify-between w-full my-6 text-foreground/80">
-          {formSteps.map((step, i) => (
-            <div key={step.id} className="w-1/4 text-center">
-              <div
-                className={cn(
-                  "h-1 w-full rounded-full",
-                  currentStep >= i ? " bg-primary" : "bg-gray-200",
-                )}
-              />
-              <span className="mt-1 text-xs block">{step.title}</span>
-            </div>
-          ))}
-        </div>
+        <h1 className="text-2xl leading-none font-bold">تعديل التجربة</h1>
+        <FormProgress steps={formSteps} currentStep={currentStep} />
       </CardHeader>
 
       <FormProvider {...methods}>
         <Form {...methods}>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <CardContent className="space-y-6">
+            <CardContent className="relative space-y-6">
+                <StepHeading
+                  ref={stepHeadingRef}
+                  title={formSteps[currentStep].title}
+                  currentStep={currentStep}
+                  totalSteps={formSteps.length}
+                />
               {currentStep === 0 && (
                 <Step1 professions={professions} cities={cities} />
               )}
@@ -814,11 +540,10 @@ export default function ExperienceEditForm({
               </Button>
 
               {isFinalStep ? (
-                loading ? (
-                  <Loader2 className="mr-2 animate-spin" />
-                ) : (
-                  <Button type="submit">حفظ التعديلات</Button>
-                )
+                <Button type="submit" aria-disabled={loading}>
+                    {loading && <Loader2 className="animate-spin" />}
+                    {loading ? "جاري الحفظ..." : "حفظ التعديلات"}
+                  </Button>
               ) : (
                 <Button type="button" onClick={handleNextStep}>
                   التالي

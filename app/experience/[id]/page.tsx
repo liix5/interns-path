@@ -1,17 +1,27 @@
+import { cache } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Star } from "lucide-react";
 import ExperienceCard from "@/components/Experience/ExperienceCard";
-import { Experience } from "@/app/lib/definitions";
 import { fetchExperienceById } from "@/app/lib/data";
 
-export default async function ExperiencePage({
+type PageProps = { params: Promise<{ id: string }> };
+
+// The title and the page both need the experience; cache keeps it to one query
+const getExperience = cache(fetchExperienceById);
+
+export async function generateMetadata({
   params,
-}: {
-  params: { id: string };
-}) {
-  const experience = await fetchExperienceById(params.id);
+}: PageProps): Promise<Metadata> {
+  const experience = await getExperience((await params).id);
+  if (!experience) return {};
+
+  return {
+    title: `تجربة ${experience.profession} في ${experience.place} | مسار الامتياز`,
+  };
+}
+
+export default async function ExperiencePage({ params }: PageProps) {
+  const experience = await getExperience((await params).id);
 
   if (!experience) return notFound();
 

@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useId, useState } from "react";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -29,10 +30,13 @@ export function ProfessionRequestForm({ source }: { source: string }) {
     message: null,
   });
 
+  const id = useId();
+  const professionError = state?.errors?.profession?.[0];
+
   // Show toast + close dialog if success
   useEffect(() => {
     if (state?.message) {
-      if (state.message.startsWith("❌")) {
+      if (state.message.startsWith("❌") || state.message.startsWith("⚠️")) {
         toast.error(state.message, {
           richColors: true,
         });
@@ -65,10 +69,31 @@ export function ProfessionRequestForm({ source }: { source: string }) {
           className="space-y-4"
         >
           <input type="hidden" name="source" value={source} />
-          <Input name="profession" placeholder="اكتب تخصصك هنا" required />
-          <p className="text-sm text-muted-foreground">
+          <div className="space-y-2">
+            <label htmlFor={`${id}-profession`} className="text-sm font-medium">
+              اسم التخصص
+            </label>
+            <Input
+              id={`${id}-profession`}
+              name="profession"
+              placeholder="اكتب تخصصك هنا"
+              required
+              aria-invalid={!!professionError}
+              aria-describedby={professionError ? `${id}-error` : undefined}
+            />
+            {professionError && (
+              <p
+                id={`${id}-error`}
+                role="alert"
+                className="text-sm text-destructive"
+              >
+                {professionError}
+              </p>
+            )}
+          </div>
+          <DialogDescription>
             شارك الموقع مع مجتمع تخصصك ليشاركوا تجاربهم
-          </p>
+          </DialogDescription>
           <SubmitButton />
         </form>
       </DialogContent>

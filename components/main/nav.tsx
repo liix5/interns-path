@@ -10,12 +10,12 @@ export default function NavBar() {
   const pathname = usePathname();
 
   return (
-    <div className="flex justify-between items-center p-4 border-b">
+    <header className="flex justify-between items-center p-4 border-b">
       <a href="/" className="flex items-center gap-1">
         {/* Logo mark - never mirrors for RTL */}
         <Image
           src="/mark-violet.svg"
-          alt="InternsPath"
+          alt=""
           width={36}
           height={36}
           className="dark:hidden"
@@ -23,7 +23,7 @@ export default function NavBar() {
         />
         <Image
           src="/mark-dark-ui.svg"
-          alt="InternsPath"
+          alt=""
           width={36}
           height={36}
           className="hidden dark:block"
@@ -31,12 +31,12 @@ export default function NavBar() {
         />
         <span className="flex flex-col justify-center  leading-none">
           <span className="font-bold text-primary">مسار الامتياز</span>
-          <span className="mt-1 text-[10px] text-muted-foreground">
+          <span lang="en" className="mt-1 text-[10px] text-muted-foreground">
             InternsPath
           </span>
         </span>
       </a>
-      <div className="flex items-center gap-4">
+      <nav aria-label="التنقل الرئيسي" className="flex items-center gap-4">
         {/* Conditionally render the button based on the pathname */}
         {pathname !== "/experience-form" && (
           <Button asChild>
@@ -44,7 +44,7 @@ export default function NavBar() {
           </Button>
         )}
         <ModeToggle />
-      </div>
-    </div>
+      </nav>
+    </header>
   );
 }

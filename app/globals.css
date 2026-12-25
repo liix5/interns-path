@@ -19,17 +19,18 @@
   --secondary: oklch(0.9174 0.0435 292.6901);
   --secondary-foreground: oklch(0.4143 0.1039 288.1742);
   --muted: oklch(0.958 0.0133 286.1454);
-  --muted-foreground: oklch(0.5426 0.0465 284.7435);
+  --muted-foreground: oklch(0.52 0.0465 284.7435);
   --accent: oklch(0.9221 0.0373 262.141);
   --accent-foreground: oklch(0.3015 0.0572 282.4176);
-  --destructive: oklch(0.6861 0.2061 14.9941);
+  --destructive: oklch(0.56 0.2061 14.9941);
   --destructive-foreground: oklch(1 0 0);
   /* Success — the legacy brand green #1AC292, semantic use ONLY
      (rating stars, success states, positive data). Never a brand surface. */
-  --success: oklch(0.7218 0.1359 168.95);
+  --success: oklch(0.6 0.125 168.95);
   --success-foreground: oklch(1 0 0);
   --border: oklch(0.9115 0.0216 285.9625);
-  --input: oklch(0.9115 0.0216 285.9625);
+  /* Form-control borders need 3:1 against the page (WCAG 1.4.11) */
+  --input: oklch(0.63 0.04 285.9625);
   --ring: oklch(0.5417 0.179 288.0332);
   --chart-1: oklch(0.5417 0.179 288.0332);
   --chart-2: oklch(0.7042 0.1602 288.988);
@@ -86,7 +87,7 @@
   --success: oklch(0.7218 0.1359 168.95);
   --success-foreground: oklch(0.1743 0.0227 283.7998);
   --border: oklch(0.3261 0.0597 282.5832);
-  --input: oklch(0.3261 0.0597 282.5832);
+  --input: oklch(0.52 0.0597 282.5832);
   --ring: oklch(0.7162 0.1597 290.3962);
   --chart-1: oklch(0.7162 0.1597 290.3962);
   --chart-2: oklch(0.6382 0.1047 274.9117);
@@ -179,7 +180,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground;
@@ -188,6 +189,23 @@
   [lang="ar"],
   [dir="rtl"] {
     font-family: var(--font-arabic);
+  }
+  /* One clear focus style for plain links and buttons.
+     Components with their own ring opt out through outline-none. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Respect the visitor's "reduce motion" setting */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
@@ -240,4 +258,9 @@
   .dark .scrollbar-thin::-webkit-scrollbar-thumb:hover {
     background: oklch(0.7162 0.1597 290.3962 / 0.5);
   }
+}
+
+/* Sonner's default green success text is 4.25:1 on its background; this meets 4.5:1 */
+html [data-sonner-toaster][data-sonner-theme="light"] {
+  --success-text: hsl(140 100% 23%);
 }

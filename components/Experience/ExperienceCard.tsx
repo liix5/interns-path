@@ -2,7 +2,8 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Star, MessageCircle, Phone, Copy } from "lucide-react";
+import { StarRating } from "@/components/ui/star-rating";
+import { MessageCircle, Phone, Copy } from "lucide-react";
 import { Experience } from "@/app/lib/definitions";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -46,7 +47,11 @@ export default function ExperienceCard({ experience }: ExperienceCardProps) {
     >
       <CardHeader>
         <CardTitle className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <span className="text-xl font-semibold">{profession}</span>
+          <h1 className="text-xl font-semibold">
+            <span className="sr-only">تجربة </span>
+            {profession}
+            <span className="sr-only"> في {place}</span>
+          </h1>
           <span className=" text-sm text-foreground/80">
             {city && `${city} - `}{place}
           </span>
@@ -57,7 +62,7 @@ export default function ExperienceCard({ experience }: ExperienceCardProps) {
                 ? experience.year.getFullYear()
                 : experience.year}
             </span>{" "}
-            • <span>الروتيشن {rotation}</span>
+            <span aria-hidden="true">•</span> <span>الروتيشن {rotation}</span>
           </div>
         </CardTitle>
       </CardHeader>
@@ -65,30 +70,17 @@ export default function ExperienceCard({ experience }: ExperienceCardProps) {
       <CardContent className="space-y-4">
         {/* Tags */}
         {tags.length > 0 && (
-          <div className="flex flex-wrap gap-2">
+          <ul aria-label="الوسوم" className="flex flex-wrap gap-2">
             {tags.map((tag, idx) => (
-              <Badge key={idx} variant="secondary">
-                {tag}
-              </Badge>
+              <li key={idx} className="flex">
+                <Badge variant="secondary">{tag}</Badge>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
 
         {/* Rating */}
-        {rating > 0 && (
-          <div className="flex gap-1">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star
-                key={i}
-                className={`h-5 w-5 ${
-                  i < rating
-                    ? "text-success fill-success"
-                    : "text-gray-300"
-                }`}
-              />
-            ))}
-          </div>
-        )}
+        {rating > 0 && <StarRating rating={rating} starSize="h-5 w-5" />}
 
         {/* Optional Details */}
         {requirements && (
@@ -112,6 +104,7 @@ export default function ExperienceCard({ experience }: ExperienceCardProps) {
 
         {/* Main Experience */}
         <div>
+          <h2 className="sr-only">تفاصيل التجربة</h2>
           <p className="whitespace-pre-line text-foreground">{description}</p>
         </div>
 
@@ -121,9 +114,9 @@ export default function ExperienceCard({ experience }: ExperienceCardProps) {
             <div className="flex items-start gap-2">
               <MessageCircle className="h-5 w-5 text-violet-600 mt-0.5 flex-shrink-0" />
               <div>
-                <p className="font-semibold text-violet-700 mb-2">
+                <h2 className="font-semibold text-violet-700 mb-2">
                   معلومات المقابلة
-                </p>
+                </h2>
                 <p className="text-sm text-violet-800 whitespace-pre-line">
                   {interview_info}
                 </p>
@@ -136,7 +129,7 @@ export default function ExperienceCard({ experience }: ExperienceCardProps) {
         <div className="grid sm:grid-cols-2 gap-4">
           {pros && (
             <div className="bg-green-50 border border-green-200 p-3 rounded-xl">
-              <p className="font-semibold text-green-700 mb-1">الإيجابيات</p>
+              <h2 className="font-semibold text-green-700 mb-1">الإيجابيات</h2>
               <p className="text-sm text-green-800 whitespace-pre-line">
                 {pros}
               </p>
@@ -144,7 +137,7 @@ export default function ExperienceCard({ experience }: ExperienceCardProps) {
           )}
           {cons && (
             <div className="bg-red-50 border border-red-200 p-3 rounded-xl">
-              <p className="font-semibold text-red-700 mb-1">السلبيات</p>
+              <h2 className="font-semibold text-red-700 mb-1">السلبيات</h2>
               <p className="text-sm text-red-800 whitespace-pre-line">{cons}</p>
             </div>
           )}
@@ -157,13 +150,15 @@ export default function ExperienceCard({ experience }: ExperienceCardProps) {
               <Phone className="h-4 w-4 text-muted-foreground flex-shrink-0" />
               <div className="flex-1 flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-xs font-medium text-muted-foreground mb-0.5">
+                  <h2 className="text-xs font-medium text-muted-foreground mb-0.5">
                     للتواصل مع صاحب التجربة
-                  </p>
+                  </h2>
                   <p className="text-sm text-foreground/80">{contact}</p>
                 </div>
                 <button
+                  type="button"
                   onClick={handleCopyContact}
+                  aria-label="نسخ معلومات التواصل"
                   className="p-1.5 hover:bg-muted rounded transition-colors"
                   title="نسخ"
                 >

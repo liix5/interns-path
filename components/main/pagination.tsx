@@ -19,8 +19,11 @@ export default function Pagination({ totalPages }: { totalPages: number }) {
   };
 
   return (
-    <>
-      <div className="inline-flex">
+    <nav
+      aria-label="صفحات التجارب"
+      data-pagination
+      className="inline-flex"
+    >
         <PaginationArrow
           direction="left"
           href={createPageURL(currentPage - 1)}
@@ -53,8 +56,7 @@ export default function Pagination({ totalPages }: { totalPages: number }) {
           href={createPageURL(currentPage + 1)}
           isDisabled={currentPage >= totalPages}
         />
-      </div>
-    </>
+    </nav>
   );
 }
 
@@ -76,14 +78,22 @@ function PaginationNumber({
       "rounded-l-md": position === "last" || position === "single",
       "z-10 bg-primary border-primary text-primary-foreground": isActive,
       "hover:bg-secondary": !isActive && position !== "middle",
-      "text-gray-300": position === "middle",
+      "text-muted-foreground": position === "middle",
     }
   );
 
-  return isActive || position === "middle" ? (
-    <div className={className}>{page}</div>
+  return position === "middle" ? (
+    <span aria-hidden="true" className={className}>
+      {page}
+    </span>
   ) : (
-    <Link href={href} className={className}>
+    <Link
+      href={href}
+      scroll={false}
+      aria-label={`صفحة ${page}`}
+      aria-current={isActive ? "page" : undefined}
+      className={clsx(className, "focus-visible:z-20")}
+    >
       {page}
     </Link>
   );
@@ -101,7 +111,7 @@ function PaginationArrow({
   const className = clsx(
     "flex h-10 w-10 items-center justify-center rounded-md border",
     {
-      "pointer-events-none text-gray-300": isDisabled,
+      "text-muted-foreground opacity-50": isDisabled,
       "hover:bg-secondary": !isDisabled,
       "ml-2 md:mr-4": direction === "left",
       "mr-2 md:ml-4": direction === "right",
@@ -116,9 +126,16 @@ function PaginationArrow({
     );
 
   return isDisabled ? (
-    <div className={className}>{icon}</div>
+    <span aria-hidden="true" className={className}>
+      {icon}
+    </span>
   ) : (
-    <Link className={className} href={href}>
+    <Link
+      className={className}
+      href={href}
+      scroll={false}
+      aria-label={direction === "left" ? "الصفحة السابقة" : "الصفحة التالية"}
+    >
       {icon}
     </Link>
   );

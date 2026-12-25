@@ -9,7 +9,7 @@ export default function Footer() {
       <div className="container mx-auto px-4">
         <div className="flex flex-col items-center gap-5">
           {/* Contact Header */}
-          <p className="text-sm text-foreground/50">تواصل معنا</p>
+          <h2 className="text-sm text-muted-foreground">تواصل معنا</h2>
 
           {/* Social Links - Stack on mobile, row on desktop */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-6 text-sm">
@@ -17,26 +17,31 @@ export default function Footer() {
               href="https://x.com/internspathSA"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 text-foreground/70 hover:text-primary transition-colors min-h-[20px]"
+              className="flex items-center gap-2 text-foreground/70 hover:text-primary transition-colors min-h-6"
             >
               <XIcon className="w-4 h-4 flex-shrink-0" />
-              <span>@internspathSA</span>
+              <span className="sr-only">إكس (تويتر):</span>
+              <span dir="ltr">@internspathSA</span>
+              <span className="sr-only">(يفتح في نافذة جديدة)</span>
             </a>
             <a
               href="https://www.instagram.com/internspathsa/"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 text-foreground/70 hover:text-primary transition-colors min-h-[20px]"
+              className="flex items-center gap-2 text-foreground/70 hover:text-primary transition-colors min-h-6"
             >
               <InstagramIcon className="w-4 h-4 flex-shrink-0" />
-              <span>@internspathsa</span>
+              <span className="sr-only">إنستغرام:</span>
+              <span dir="ltr">@internspathsa</span>
+              <span className="sr-only">(يفتح في نافذة جديدة)</span>
             </a>
             <Link
               href="mailto:internspath@gmail.com"
-              className="flex items-center gap-2 text-foreground/70 hover:text-primary transition-colors min-h-[20px]"
+              className="flex items-center gap-2 text-foreground/70 hover:text-primary transition-colors min-h-6"
             >
               <Mail className="w-4 h-4 flex-shrink-0" />
-              <span>internspath@gmail.com</span>
+              <span className="sr-only">البريد الإلكتروني:</span>
+              <span dir="ltr">internspath@gmail.com</span>
             </Link>
           </div>
 
@@ -44,7 +49,7 @@ export default function Footer() {
           <div className="w-16 h-px bg-border" />
 
           {/* Brand + Copyright */}
-          <p className="text-sm text-foreground/50">© {year} InternsPath</p>
+          <p className="text-sm text-muted-foreground">© {year} InternsPath</p>
         </div>
       </div>
     </footer>
@@ -54,6 +59,7 @@ export default function Footer() {
 function XIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
+      aria-hidden="true"
       {...props}
       viewBox="0 0 1200 1227"
       fill="none"
@@ -70,6 +76,7 @@ function XIcon(props: React.SVGProps<SVGSVGElement>) {
 function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
+      aria-hidden="true"
       {...props}
       viewBox="0 0 24 24"
       fill="none"

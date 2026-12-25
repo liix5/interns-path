@@ -28,9 +28,9 @@ export default async function ExperiencesFeed({
       {experiences?.length === 0 ? (
         <div className="mx-auto flex max-w-md flex-col items-center  px-6 py-10 text-center">
           <Frown className="mb-4 size-8 text-primary" />
-          <h2 className="text-lg font-semibold text-primary">
+          <h3 className="text-lg font-semibold text-primary">
             لا توجد تجارب تطابق بحثك
-          </h2>
+          </h3>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
             لم تجد تجارب في مجالك؟ شارك تجربتك، وشارك المنصة مع زملائك في التخصص
             للمساهمة في إضافة تجارب جديدة.

@@ -6,13 +6,14 @@ import { fetchExperiencesPages, fetchProfessionsWithCounts } from "./lib/data";
 import FeedFilters from "@/components/main/filters/FeedsFilters";
 import SearchForm from "@/components/main/filters/SearchForm";
 import { Suspense } from "react";
+import ResultsAnnouncer from "@/components/main/ResultsAnnouncer";
 import Pagination from "@/components/main/pagination";
 import { ProfessionRequestForm } from "@/components/form/professionReqForm";
 
 // Lightweight skeleton for just the feed section
 function FeedSkeleton() {
   return (
-    <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div aria-hidden="true" className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       {[1, 2, 3, 4, 5, 6].map((i) => (
         <div key={i} className="h-[280px] rounded-xl border bg-card animate-pulse">
           <div className="p-6 space-y-4">
@@ -53,6 +54,20 @@ export default async function Home({
     fetchExperiencesPages(profession, search),
   ]);
 
+  const professionName = professions.find(
+    (p) => String(p.id) === profession,
+  )?.name;
+  const resultsMessage =
+    allPages === 0
+      ? "لا توجد تجارب تطابق بحثك"
+      : [
+          `تم تحديث التجارب، صفحة ${page} من ${allPages}`,
+          professionName && `التخصص: ${professionName}`,
+          search && `البحث: ${search}`,
+        ]
+          .filter(Boolean)
+          .join("، ");
+
   return (
     <div>
       <section className="py-11 items-center flex justify-center mx-8 mt-3 ">
@@ -86,8 +101,19 @@ export default async function Home({
         </div>
       </section>
       <hr className="shadow-sm my-3" />
-      <section id="experiences" className="scroll-mt-4 p-4">
-        <h2 className="text-2xl text-center font-bold ">أحدث التجارب</h2>
+      <section
+        id="experiences"
+        aria-labelledby="experiences-heading"
+        className="scroll-mt-4 p-4"
+      >
+        <ResultsAnnouncer message={resultsMessage} page={page} />
+        <h2
+          id="experiences-heading"
+          tabIndex={-1}
+          className="text-2xl text-center font-bold outline-none"
+        >
+          أحدث التجارب
+        </h2>
         <div className=" pt-6 justify-center mb-2 items-center flex flex-col  gap-3">
           <SearchForm />
 

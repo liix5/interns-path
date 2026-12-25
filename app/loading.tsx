@@ -25,6 +25,9 @@ function SkeletonCard() {
 export default function Loading() {
   return (
     <div className="p-4">
+      <p role="status" className="sr-only">
+        جاري التحميل...
+      </p>
       {/* Hero section placeholder */}
       <div className="py-11 flex justify-center">
         <div className="flex flex-col items-center gap-6 max-w-xl">

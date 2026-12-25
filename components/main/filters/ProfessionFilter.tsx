@@ -72,17 +72,22 @@ export default function ProfessionFilter({
 
       <div
         ref={scrollContainerRef}
+        role="group"
+        aria-label="تصفية التجارب حسب التخصص"
+        aria-busy={isPending}
         className={cn(
-          "flex gap-2 overflow-x-auto snap-x snap-proximity scrollbar-thin pb-2 px-1 pr-3.5 transition-opacity",
+          "flex gap-2 overflow-x-auto snap-x snap-proximity scrollbar-thin py-1.5 px-1 pr-3.5 transition-opacity",
           isPending && "opacity-50 pointer-events-none",
         )}
         style={{
           WebkitOverflowScrolling: "touch",
-          touchAction: "pan-x", // Ensure horizontal scrolling on touch devices
+          touchAction: "pan-x pan-y pinch-zoom", // Horizontal scrolling without blocking zoom
         }}
       >
         {/* الكل (All) chip - always first and active by default */}
         <button
+          type="button"
+          aria-pressed={isAllSelected}
           onClick={() => handleSelect(null)}
           className={cn(
             "flex-shrink-0 px-4 py-2 md:py-1.5 rounded-full text-sm border cursor-pointer transition-all duration-200",
@@ -106,30 +111,36 @@ export default function ProfessionFilter({
           return (
             <button
               key={profession.id}
+              type="button"
+              aria-pressed={isSelected}
               onClick={() => handleSelect(Number(profession.id))}
               className={cn(
                 "flex-shrink-0  px-4 py-1.5 rounded-full text-sm border cursor-pointer transition-all duration-200",
-                "flex items-center gap-1.5",
+                "relative flex items-center gap-1.5", // relative keeps the sr-only text inside the scroller
                 isSelected
                   ? "bg-primary text-primary-foreground border-primary shadow-sm"
                   : isEmpty
-                    ? "bg-muted/30 border border-muted-foreground/30 text-muted-foreground/50 hover:bg-muted/50"
+                    ? "bg-muted/30 border border-dashed border-muted-foreground/50 text-muted-foreground hover:bg-muted/50"
                     : "bg-primary/10 border border-primary/60 text-foreground/70 hover:bg-primary/20 hover:border-primary/80",
                 isLastPopulated && "ml-0 mr-1",
               )}
             >
               <span>{profession.name}</span>
               <span
+                aria-hidden="true"
                 className={cn(
                   "text-xs font-medium px-1.5 py-0.5 rounded-full",
                   isSelected
-                    ? "bg-primary-foreground/20 text-primary-foreground"
+                    ? "bg-primary-foreground text-primary"
                     : isEmpty
-                      ? "bg-muted-foreground/10 text-muted-foreground/40"
-                      : "bg-primary/20 text-primary/80",
+                      ? "text-muted-foreground"
+                      : "bg-primary/20 text-secondary-foreground",
                 )}
               >
                 {profession.count}
+              </span>
+              <span className="sr-only">
+                (عدد التجارب: {profession.count})
               </span>
             </button>
           );

@@ -10,6 +10,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
+      containerAriaLabel="الإشعارات"
+      duration={7000}
       style={
         {
           "--normal-bg": "var(--popover)",
